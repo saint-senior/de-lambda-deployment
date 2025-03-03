@@ -67,7 +67,7 @@ def aws_credentials():
 @pytest.fixture(scope="function")
 def s3(aws_credentials):
     with mock_aws():
-        yield boto3.client("s3", region_name="eu-west-1")
+        yield boto3.client("s3", region_name="eu-west-2")
 
 
 @pytest.fixture
