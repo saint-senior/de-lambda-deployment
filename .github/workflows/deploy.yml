@@ -7,12 +7,45 @@ on:
 
 jobs:
   run-tests:
-    if: false # this will cause the job to be skipped - delete to enable 
     name: run-tests
     runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v3
+
+      - name: Use Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.9'
+
+      - name: Install make
+        run: sudo apt install make -y
+      
+      - name: Run Unit Tests
+        run: make test
+
+      - name: Run Coverage
+        run: make coverage
+
     # implement me
 
   deploy-lambda:
-    if: false # this will cause the job to be skipped - delete to enable 
     name: deploy-lambda
+    environment: dev
+    needs: run-tests
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v3
+      - uses: aws-actions/configure-aws-credentials@v1
+        with:
+          aws-access-key-id: $\{{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: $\{{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: $\{{ secrets.AWS_REGION }}
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+      - name: run Terraform commands
+        uses: Terraform init
+        uses: Terraform plan
+        uses: Terraform apply
+
     # implement me
